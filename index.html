@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Bill Tracker</title>
+<style>
+body { font-family: Arial, sans-serif; padding: 20px; background: #f4f4f4; }
+table { border-collapse: collapse; width: 100%; background: #fff; }
+th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+th { background: #eee; }
+input[type="number"] { width: 60px; }
+.green { background-color: #b6f0b6; }
+.yellow { background-color: #fff9b6; }
+.red { background-color: #f0b6b6; }
+</style>
+</head>
+<body>
+<h1>Monthly Bill Tracker</h1>
+
+<label>Monthly Income: £<input type="number" id="income" value="1000"></label>
+<table id="bills">
+<tr>
+<th>Bill</th><th>Due Date</th><th>Amount (£)</th><th>Paid</th><th>Saved (£)</th><th>Extra (£)</th><th>Credit (£)</th><th>Remaining (£)</th>
+</tr>
+<tr><td>Rent</td><td>1st</td><td>600</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Council Tax</td><td>1st</td><td>150</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Electricity</td><td>3rd</td><td>65</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Xbox</td><td>5th</td><td>6.99</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Apple</td><td>7th</td><td>3</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Spotify</td><td>27th</td><td>18</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>WiFi</td><td>28th</td><td>28</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Phone</td><td>29th</td><td>8.5</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+<tr><td>Food</td><td>Any</td><td>150</td><td><input type="checkbox" class="paid"></td><td><input type="number" class="saved" value="0"></td><td><input type="number" class="extra" value="0"></td><td class="credit">0</td><td class="remaining">0</td></tr>
+</table>
+
+<h2>Summary</h2>
+<p>Total Bills: £<span id="totalBills">0</span></p>
+<p>Total Paid: £<span id="totalPaid">0</span></p>
+<p>Total Saved: £<span id="totalSaved">0</span></p>
+<p>Money Left Over: £<span id="moneyLeft">0</span></p>
+
+<script>
+function update() {
+  const income = parseFloat(document.getElementById('income').value) || 0;
+  let totalBills = 0, totalPaid = 0, totalSaved = 0;
+  document.querySelectorAll('#bills tr:not(:first-child)').forEach(row => {
+    const amount = parseFloat(row.cells[2].innerText);
+    const paid = row.querySelector('.paid').checked;
+    const saved = parseFloat(row.querySelector('.saved').value) || 0;
+    const extra = parseFloat(row.querySelector('.extra').value) || 0;
+    let remaining = paid ? 0 : amount - saved - extra;
+    let credit = Math.max(extra - (amount - saved),0);
+    row.querySelector('.remaining').innerText = remaining.toFixed(2);
+    row.querySelector('.credit').innerText = credit.toFixed(2);
+    totalBills += amount;
+    if(paid) totalPaid += amount;
+    totalSaved += saved;
+    // color formatting
+    row.classList.remove('green','yellow','red');
+    if(paid) row.classList.add('green');
+    else if(remaining>0 && remaining<amount) row.classList.add('yellow');
+    else if(remaining>=amount) row.classList.add('red');
+  });
+  document.getElementById('totalBills').innerText = totalBills.toFixed(2);
+  document.getElementById('totalPaid').innerText = totalPaid.toFixed(2);
+  document.getElementById('totalSaved').innerText = totalSaved.toFixed(2);
+  const moneyLeft = income - (totalBills - totalSaved);
+  document.getElementById('moneyLeft').innerText = moneyLeft.toFixed(2);
+}
+document.querySelectorAll('input').forEach(i => i.addEventListener('input', update));
+update();
+</script>
+
+</body>
+</html>
